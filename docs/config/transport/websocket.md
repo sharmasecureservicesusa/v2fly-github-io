@@ -18,7 +18,8 @@ Websocket 会识别 HTTP 请求的 X-Forwarded-For 头来覆写流量的源地�
         "Host": "v2ray.com"
     },
     "maxEarlyData": 1024,
-    "useBrowserForwarding": true
+    "useBrowserForwarding": false,
+    "earlyDataHeaderName":""
 }
 ```
 
@@ -40,9 +41,11 @@ WebSocket 所使用的 HTTP 协议路径，默认值为 `"/"`。
 
 所要发送的前置数据的最长长度。用于减少连接建立的时间。(v4.37.0+)
 
-数据会以 Base64 的形式附加在 path 之后，转发时需要根据前缀进行匹配。
+数据会以 Base64 RawURLEncoding 的形式附加在 path 之后，转发时需要根据前缀进行匹配。
 
-对于接收端，任何非0数值都代表接受前置数据。
+如果设置 `earlyDataHeaderName` 则会将前置数据放置于该 HTTP 头。(v4.39.0+)
+
+对于接收端，设置为任何非 0 数值都代表启用前置数据支持。
 
 > `useBrowserForwarding`: true | false
 
@@ -50,4 +53,18 @@ WebSocket 所使用的 HTTP 协议路径，默认值为 `"/"`。
 
 v4.37.0+ 服务器端程序会自动适配客户端的浏览器转发功能，无需额外设置。
 
+只兼容基于基于路径的前置数据或者 HTTP 头的名字为 "Sec-WebSocket-Protocol" 的启用基于 HTTP 头的前置数据。
+
 相关配置请参考浏览器转发模块文档。[BrowserForwarderObject](../browserforwarder.md)
+
+> `earlyDataHeaderName` :  string
+
+发送的前置数据的 HTTP 头的名字，设置后启用基于 HTTP 头的前置数据。如果留空则使用基于路径的前置数据。(v4.39.0+)
+
+当且仅当 HTTP 头的名字为 "Sec-WebSocket-Protocol" 时可以启用基于 HTTP 头的前置数据浏览器转发功能。
+
+:::tip
+V2Ray 的 WebSocket 前置数据实现已经完成与其他项目的兼容，正确设置后可以连接其他实现的服务器端。
+
+其他项目的客户端可能无法连接 V2Ray 服务器端。
+:::

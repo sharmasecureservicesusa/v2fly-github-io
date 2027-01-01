@@ -9,43 +9,60 @@
 另有第三方的 UUID 生成器 [uuidgenerator.net](https://www.uuidgenerator.net)
 
 ## 第三方图形客户端
+<Tool
+    url="https://github.com/2dust/v2rayN"
+    name="V2rayN"
+    :platforms="['win']"
+    description="【正在更新】V2RayN 是一个基于 V2Ray和Singbox等一系列内核的 Windows 客户端。"
+/>
 
 <Tool
     url="https://github.com/Qv2ray/Qv2ray"
     name="Qv2ray"
     :platforms="['linux','win','mac']"
-    description="跨平台 V2Ray 客户端，支持 Linux、Windows、macOS，可通过插件系统支持 SSR / Trojan / Trojan-Go / NaiveProxy 等协议"
+    description="【已停止更新】跨平台 V2Ray 客户端，支持 Linux、Windows、macOS，可通过插件系统支持 SSR / Trojan / Trojan-Go / NaiveProxy 等协议"
 />
 
 <Tool
-    url="https://github.com/2dust/v2rayNG"
-    name="V2RayNG"
-    :platforms="['android']"
-    description="V2RayNG 是一个基于 V2Ray 内核的 Android 应用，它可以创建基于 VMess 的 VPN 连接。"
-/>
-
-<Tool
-    url="https://github.com/2dust/v2rayN"
-    name="V2rayN"
-    :platforms="['win']"
-    description="V2RayN 是一个基于 V2Ray 内核的 Windows 客户端。"
-/>
-
-<Tool
-    url="https://github.com/yanue/V2rayU"
-    name="V2rayU"
-    :platforms="['mac']"
-    description="V2rayU，基于 V2Ray 核心的 macOS 客户端，使用 Swift 4.2 编写，支持 VMess、Shadowsocks、SOCKS5 等服务协议，支持订阅，支持二维码、剪贴板导入、手动配置、二维码分享等。"
+    url="https://github.com/MatsuriDayo/nekoray"
+    name="nekoray"
+    :platforms="['linux','win','mac']"
+    description="【已停止更新】支持SOCKS (4/4a/5),HTTP(S),Shadowsocks,VMess,VLESS,Trojan,TUIC,NaïveProxy ( Custom Core ),Hysteria2 ( Custom Core or sing-box ),Custom Outbound,Custom Config,Custom Core,v2ray Core"
 />
 
 <Tool
     url="https://github.com/v2rayA/v2rayA"
     name="v2rayA"
-    :platforms="['linux']"
-    description="基于 web GUI 的 Linux 客户端，支持全局透明代理，兼容SS、SSR、Trojan、PingTunnel协议。"
+    :platforms="['linux','win','mac']"
+    description="【正在更新】基于 web GUI 的跨平台 V2Ray 客户端，在 Linux 上支持全局透明代理，其他平台上支持系统代理。"
+/>
+<Tool
+    url="https://github.com/dyhkwong/Exclave"
+    name="Exclave（SagerNet的分支版本）"
+    :platforms="['android']"
+    description="【正在更新】源自 SagerNet 的代理客户端，由 v2ray-core 的硬分叉提供支持。"
 />
 
+<Tool
+    url="https://github.com/netchx/netch"
+    name="netch"
+    :platforms="['win']"
+    description="【更新缓慢】以简洁为主的客户端，仅支持Windows，支持Socks5，Shadowsocks，ShadowsocksR，WireGuard，Trojan，VMess，VLESS协议。"
+/>
 
+<Tool
+    url="https://github.com/SagerNet/SagerNet"
+    name="SagerNet官方版"
+    :platforms="['android']"
+    description="【已停止更新】Sagernet是一个包含 v2ray-core 的Android代理客户端，并能通过添加插件支持Brook、Hysteria、Naiveproxy、Mieru等多种代理协议。"
+/>
+
+<Tool
+    url="https://github.com/AnyPortal/AnyPortal"
+    name="AnyPortal"
+    :platforms="['linux','win','mac','android']"
+    description="【正在更新】 AnyPortal使用完整v2ray（及其fork）核心, 支持Tun2socks, 系统代理, 自动更新等。"
+/>
 
 ## 路由规则
 

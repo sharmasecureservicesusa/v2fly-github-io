@@ -16,7 +16,8 @@
     "httpSettings": {},
     "quicSettings": {},
     "dsSettings": {},
-    "grpcSettings": {}
+    "grpcSettings": {},
+    "hy2steriaSettings": {}
 }
 ```
 
@@ -42,6 +43,10 @@
 
 > `dsSettings`: [DomainSocketObject](transport/domainsocket.md)
 
+针对 hy2 连接的配置。
+
+> `hy2steriaSettings`: [Hysteria2](transport/hy2.md)
+
 针对 Domain Socket 连接的配置。
 
 > `grpcSettings`: [grpcObject](transport/grpc.md)
@@ -63,15 +68,18 @@
     "httpSettings": {},
     "quicSettings": {},
     "dsSettings": {},
+    "grpcSettings": {},
     "sockopt": {
         "mark": 0,
         "tcpFastOpen": false,
-        "tproxy": "off"
+        "tcpFastOpenQueueLength": 4096,
+        "tproxy": "off",
+        "tcpKeepAliveInterval": 0
     }
 }
 ```
 
-> `network`: "tcp" | "kcp" | "ws" | "http" | "domainsocket" | "quic"
+> `network`: "tcp" | "kcp" | "ws" | "http" | "domainsocket" | "quic" | "grpc"
 
 数据流所使用的网络类型，默认值为 `"tcp"`
 
@@ -107,6 +115,10 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
 
 当前连接的 Domain socket 配置，仅当此连接使用 Domain socket 时有效。配置内容与上面的全局配置相同。
 
+> `grpcSettings`: [grpcObject](transport/grpc.md)
+
+当前连接的 gRPC 配置，仅当此连接使用 gRPC 时有效。配置内容与上面的全局配置相同。
+
 > `sockopt`: [SockoptObject](#sockoptobject)
 
 用作透明代理的配置。
@@ -116,13 +128,15 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
 ```json
 {
     "serverName": "v2ray.com",
-    "allowInsecure": false,
     "alpn": [
         "h2",
         "http/1.1"
     ],
+    "allowInsecure": false,
+    "disableSystemRoot": false,
     "certificates": [],
-    "disableSystemRoot": false
+    "verifyClientCertificate": false,
+    "pinnedPeerCertificateChainSha256": ""
 }
 ```
 
@@ -145,6 +159,20 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
 > `certificates`: \[ [CertificateObject](#certificateobject) \]
 
 证书列表，其中每一项表示一个证书（建议 fullchain）。
+
+> `pinnedPeerCertificateChainSha256`: \[ string \]
+
+使用标准编码格式表示的远程服务器的证书链的 SHA256 散列值。在设置后，远程服务器的证书链的散列值必须为列表中的数值之一。(v4.38.0+)
+
+<!--
+此数值可以使用V2Ray自带的 v2ctl 工具的 certChainHash 工具根据服务器的证书链文件进行计算(按照管理，这个文件的名字一般叫 fullchain.pem )。如果没有中间证书（如自签发证书），证书链的散列值和证书本身的散列值相同。-->
+
+在连接因为此策略失败时，会展示此证书链散列。不建议使用这种方式获得证书链散列值，因为在这种情况下您没有机会验证此时服务器提供的证书是否为真实证书。
+
+> `verifyClientCertificate`: true | false
+
+在连接时进行客户端证书认证。在打开此选项后，客户端将需要配置客户端证书才能连接到服务器端。(4.42.0+)
+客户端证书必须由程序内配置的客户端证书颁发机构签发。系统内置证书颁发机构以及用于认证服务器端的证书颁发机构不会自动被信任。
 
 ### CertificateObject
 
@@ -204,13 +232,14 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
 }
 ```
 
-> `usage`: "encipherment" | "verify" | "issue"
+> `usage`: "encipherment" | "verify" | "issue" | "verifyclient"
 
 证书用途，默认值为 `"encipherment"`。
 
 * `"encipherment"`：证书用于 TLS 认证和加密。
 * `"verify"`：证书用于验证远端 TLS 的证书。当使用此项时，当前证书必须为 CA 证书。
 * `"issue"`：证书用于签发其它证书。当使用此项时，当前证书必须为 CA 证书。
+* `"verifyclient"`：用于验证客户端身份的证书颁发机构证书。当使用此项时，当前证书必须为 CA 证书。 (4.42.0+)
 
 :::tip
 在 Windows 平台上可以将自签名的 CA 证书安装到系统中，即可验证远端 TLS 的证书。
@@ -252,7 +281,11 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
 {
     "mark": 0,
     "tcpFastOpen": false,
-    "tproxy": "off"
+    "tcpFastOpenQueueLength": 4096,
+    "tproxy": "off",
+    "tcpKeepAliveInterval": 0,
+    "bindToDevice": "eth0",
+    "mptcp": false
 }
 ```
 
@@ -271,12 +304,17 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
   * Windows 10 (1604)
   * Mac OS 10.11 / iOS 9
   * Linux 3.16：系统已默认开启，无需配置。
+  * FreeBSD 10.3
+
+> `tcpFastOpenQueueLength`: number
+
+入站连接的 [TCP Fast Open](https://zh.wikipedia.org/wiki/TCP%E5%BF%AB%E9%80%9F%E6%89%93%E5%BC%80) 队列长度，默认值为 `4096`，仅在 Linux 中可用 (v4.43.0+)。
 
 > `tproxy`: "redirect" | "tproxy" | "off"
 
 是否开启透明代理（仅适用于 Linux）。
 
-* `"redirect"`：使用 Redirect 模式的透明代理。仅支持 TCP/IPv4 和 UDP 连接。
+* `"redirect"`：使用 Redirect 模式的透明代理。支持 TCP 和 UDP 连接。
 * `"tproxy"`：使用 TProxy 模式的透明代理。支持 TCP 和 UDP 连接。
 * `"off"`：关闭透明代理。
 
@@ -285,3 +323,22 @@ TLS 配置。TLS 由 Golang 提供，支持 TLS 1.3，不支持 DTLS。
 :::tip
 当 [Dokodemo-door](protocols/dokodemo.md) 中指定了 `followRedirect`，且 `sockopt.tproxy` 为空时，`sockopt.tproxy` 的值会被设为 `"redirect"`。
 :::
+
+> `tcpKeepAliveInterval`: number
+
+TCP 保持活跃的数据包的发送间隔，以秒为单位（仅适用于 Linux）。 (v4.39.0+)
+
+0 代表保持默认值。
+
+> `bindToDevice`: string
+
+将连接绑定到指定的网络设备（Linux: v5.0.6+, Windows/Darwin: v5.2.0+）。
+
+> `mptcp`: true | false
+
+是否启用多路径TCP（仅适用于Linux）。
+
+* `true`: 打开 MPTCP 。如果另一端的主机不支持 MPTCP，MPTCP 将回退为普通 TCP。
+* `false`: 关闭 MPTCP 。
+
+当此项不存在时，将使用系统默认设置。可用于入站和出站连接。

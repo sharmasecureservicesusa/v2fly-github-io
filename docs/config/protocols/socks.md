@@ -41,6 +41,10 @@ Socks Outbound 更有意义的用法是在特殊情况下，只能使用 Socks P
 
 Socks 服务器列表，其中每一项是一个服务器配置。
 
+> `version`: "5" | "4a" | "4"
+
+Socks 协议版本。 (v4.42.2+)
+
 ### ServerObject
 
 ```json
@@ -60,10 +64,6 @@ Socks 服务器列表，其中每一项是一个服务器配置。
 > `address`: address
 
 服务器地址。
-
-:::tip
-仅支持连接到 Socks 5 服务器。
-:::
 
 > `port`: number
 
@@ -110,7 +110,8 @@ Socks 服务器列表，其中每一项是一个服务器配置。
     ],
     "udp": false,
     "ip": "127.0.0.1",
-    "userLevel": 0
+    "userLevel": 0,
+    "packetEncoding": "None"
 }
 ```
 
@@ -128,11 +129,22 @@ Socks 协议的认证方式，支持 `"noauth"` 匿名方式和 `"password"` 用
 
 > `ip`: address
 
-当开启 UDP 时，V2Ray 需要知道本机的 IP 地址。默认值为 `"127.0.0.1"`。
+SOCKS5 通过 `UDP ASSOCIATE` 命令建立 UDP 会话。服务端在对客户端发来的该命令的回复中，指定客户端发包的目标地址。
+
+* v4.34.0+: 默认值为空，此时对于通过本地回环 IPv4/IPv6 连接的客户端，回复对应的回环 IPv4/IPv6 地址；对于非本机的客户端，回复当前入站的监听地址。
+* v4.33.0 及更早版本: 默认值 `127.0.0.1`。
+
+你可以通过配置此项使 V2Ray 固定回复你配置的地址。如果你不知道此项的作用，留空即可。
 
 > `userLevel`: number
 
 用户等级，所有连接使用这一等级。
+
+> `packetEncoding`: "None" | "Packet"
+
+UDP 包编码方式，默认值为 `None`。
+当该值为 `None` 时，UDP 将根据目标地址被映射 (Address and Port-Dependent Mapping)。
+当该值为 `Packet` 时，UDP 将被端点独立映射 (Endpoint Independent Mapping)，此 UDP 行为也被称为 FullCone 或 NAT1。
 
 ### AccountObject
 

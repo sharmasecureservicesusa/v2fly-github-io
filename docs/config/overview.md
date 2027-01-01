@@ -18,8 +18,9 @@ V2Ray 的配置文件形式如下，客户端和服务器通用一种形式，�
     "transport": {},
     "stats": {},
     "reverse": {},
-    "fakedns": {},
-    "browserForwarder": {}
+    "fakedns": [],
+    "browserForwarder": {},
+    "observatory": {}
 }
 ```
 
@@ -63,14 +64,18 @@ V2Ray 的配置文件形式如下，客户端和服务器通用一种形式，�
 
 反向代理。
 
-> `fakedns`: [FakeDnsObject](fakedns.md)
+> `fakedns`: \[ [FakeDnsObject](fakedns.md) \]
 
 虚拟 DNS 服务器。
 
 
 > `browserForwarder`: [BrowserForwarderObject](browserforwarder.md)
 
-浏览器转发模块。 
+浏览器转发模块。
+
+> `observatory`: [ObservatoryObject](observatory.md)
+
+连接观测模块。
 
 ## LogObject
 
@@ -96,7 +101,7 @@ V2Ray 的配置文件形式如下，客户端和服务器通用一种形式，�
 
 日志的级别。默认值为 `"warning"`。
 
-* `"debug"`：只有开发人员能看懂的信息。同时包含所有 `"info"` 内容。
+* `"debug"`：详细的调试性信息。同时包含所有 `"info"` 内容。
 * `"info"`：V2Ray 在运行时的状态，不影响正常使用。同时包含所有 `"warning"` 内容。
 * `"warning"`：V2Ray 遇到了一些问题，通常是外部问题，不影响 V2Ray 的正常运行，但有可能影响用户的体验。同时包含所有 `"error"` 内容。
 * `"error"`：V2Ray 遇到了无法正常运行的问题，需要立即解决。

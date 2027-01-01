@@ -81,9 +81,9 @@ v2ray -c cf1.json -c cf2.json -confdir /etc/v2ray/confs
 v2ray -c base.json -c outbounds.json
 ```
 
-这两个配置文件的就等效于合成一起的整配置。当需要修改出口节点，只需要修改 `outbounds.json` 内容。
+这两个配置文件就等效于合并的整体配置文件。当需要修改出口节点，只需要修改 `outbounds.json` 内容。
 
-如果需要改编日志 log 的级别，也不需要改 `base.json`，只需后续增加一个配置：
+如果需要改变日志 log 的级别，无需改动 `base.json`，只需后续增加一个配置：
 
 * debuglog.json
 
@@ -105,7 +105,7 @@ v2ray -c base.json -c outbounds.json -c debuglog.json
 
 在 json 配置中的`inbounds`和`outbounds`是数组结构，他们有特殊的规则：
 
-* 当配置中的数组元素有 2 或以上，覆盖前者的 inbounds/oubounds；
+* 当配置中的数组元素有 2 或以上，覆盖前者的 inbounds/outbounds；
 * 当配置中的数组元素只有 1 个时，查找原有`tag`相同的元素进行覆盖；若无法找到：
   - 对于 inbounds，添加至最后（inbounds 内元素顺序无关）
   - 对于 outbounds，添加至最前（outbounds 默认首选出口）；但如果文件名含有 tail（大小写均可），添加至最后。
